@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORP.CAL // Корпоративный календарь-планировщик</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="authView" class="auth-screen">
+        <article class="auth-card">
+            <header class="auth-header">
+                <p class="auth-code">SYSTEM ACCESS // CORP.CAL 02</p>
+                <h1>Корпоративный планировщик</h1>
+                <p class="auth-sub">Модуль учета рабочего времени, праздников и распределения задач</p>
+            </header>
+
+            <nav class="auth-tabs" aria-label="Выбор режима авторизации">
+                <button type="button" id="tabLoginBtn" class="auth-tab is-active">ВХОД</button>
+                <button type="button" id="tabRegBtn" class="auth-tab">РЕГИСТРАЦИЯ</button>
+            </nav>
+
+            <p id="authMessage" class="auth-message" role="alert" hidden></p>
+
+            <form id="loginForm" class="auth-form">
+                <fieldset>
+                    <legend>Вход в учетную запись</legend>
+                    <label class="form-field">
+                        <span>ЛОГИН</span>
+                        <input type="text" id="loginInput" placeholder="admin" required>
+                    </label>
+                    <label class="form-field">
+                        <span>ПАРОЛЬ</span>
+                        <input type="password" id="passwordInput" placeholder="••••••••" required>
+                    </label>
+                    <button type="submit" class="btn-dark">ВОЙТИ В СИСТЕМУ</button>
+                </fieldset>
+            </form>
+
+            <form id="registerForm" class="auth-form" hidden>
+                <fieldset>
+                    <legend>Заявка на создание аккаунта</legend>
+                    <label class="form-field">
+                        <span>ФИО СОТРУДНИКА</span>
+                        <input type="text" id="regName" placeholder="Иванов Иван" required>
+                    </label>
+                    <label class="form-field">
+                        <span>ОТДЕЛ</span>
+                        <input type="text" id="regDepartment" placeholder="Отдел разработки" required>
+                    </label>
+                    <label class="form-field">
+                        <span>ЛОГИН</span>
+                        <input type="text" id="regLogin" placeholder="ivanov" required>
+                    </label>
+                    <label class="form-field">
+                        <span>ПАРОЛЬ (ОТ 4 СИМВОЛОВ)</span>
+                        <input type="password" id="regPassword" minlength="4" required>
+                    </label>
+                    <button type="submit" class="btn-accent full-btn">ОТПРАВИТЬ ЗАЯВКУ</button>
+                </fieldset>
+            </form>
+
+            <footer class="auth-footer">
+                <p>Администратор по умолчанию: <strong>admin</strong> / <strong>admin123</strong></p>
+                <p>Новые аккаунты активируются после подтверждения администратором.</p>
+            </footer>
+        </article>
+    </main>
+
+    <div id="appView" hidden>
+        <header class="site-header">
+            <div class="brand-block">
+                <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+                <hgroup>
+                    <h1>CORP.CAL // 02</h1>
+                    <p id="apiStatus" class="api-status">API: ИНИЦИАЛИЗАЦИЯ...</p>
+                </hgroup>
+            </div>
+
+            <nav class="top-controls" aria-label="Настройки календаря и аккаунта">
+                <span id="currentUserBadge" class="user-badge">USER</span>
+
+                <button type="button" id="adminToggleBtn" class="btn-outline" hidden>
+                    АДМИН-ПАНЕЛЬ <span id="pendingCounter" class="pending-badge" hidden>0</span>
+                </button>
+
+                <label class="control-field">
+                    <span>РЕГИОН</span>
+                    <select id="countrySelect">
+                        <option value="ru">RU // РФ</option>
+                        <option value="kz">KZ // РК</option>
+                        <option value="by">BY // РБ</option>
+                    </select>
+                </label>
+
+                <label class="control-field">
+                    <span>НОРМА</span>
+                    <select id="normSelect">
+                        <option value="40">40 Ч/НЕД</option>
+                        <option value="36">36 Ч/НЕД</option>
+                        <option value="24">24 Ч/НЕД</option>
+                    </select>
+                </label>
+
+                <button type="button" id="syncBtn" class="btn-outline">ОБНОВИТЬ API</button>
+                <button type="button" id="exportBtn" class="btn-outline">ЭКСПОРТ JSON</button>
+                <label class="btn-outline file-btn">
+                    ИМПОРТ
+                    <input type="file" id="importInput" accept=".json" hidden>
+                </label>
+                <button type="button" id="todayBtn" class="btn-accent">СЕГОДНЯ</button>
+                <button type="button" id="logoutBtn" class="btn-outline">ВЫЙТИ</button>
+            </nav>
+        </header>
+
+        <main class="workspace">
+            <section id="adminSection" class="admin-panel" aria-label="Панель администратора" hidden>
+                <header class="admin-header">
+                    <div>
+                        <h2>ПАНЕЛЬ АДМИНИСТРАТОРА // УПРАВЛЕНИЕ ДОСТУПОМ</h2>
+                        <p>Одобрение заявок на регистрацию и управление учетными записями сотрудников</p>
+                    </div>
+                    <button type="button" id="closeAdminBtn" class="btn-outline">СКРЫТЬ</button>
+                </header>
+
+                <div class="admin-grid">
+                    <section class="admin-box" aria-label="Заявки на регистрацию">
+                        <h3>ОЖИДАЮТ ОДОБРЕНИЯ</h3>
+                        <ul id="pendingUsersList" class="users-list"></ul>
+                    </section>
+
+                    <section class="admin-box" aria-label="Активные пользователи">
+                        <h3>СОТРУДНИКИ В СИСТЕМЕ</h3>
+                        <ul id="approvedUsersList" class="users-list"></ul>
+                    </section>
+                </div>
+            </section>
+
+            <section class="metrics-bar" aria-label="Показатели производственного календаря">
+                <dl class="metrics-list">
+                    <div class="metric-card">
+                        <dt>РАБОЧИХ ДНЕЙ</dt>
+                        <dd id="statWorkDays">0</dd>
+                    </div>
+                    <div class="metric-card">
+                        <dt>ВЫХОДНЫХ / ПРАЗДН.</dt>
+                        <dd id="statOffDays">0</dd>
+                    </div>
+                    <div class="metric-card">
+                        <dt>СОКРАЩЕННЫХ</dt>
+                        <dd id="statShortDays">0</dd>
+                    </div>
+                    <div class="metric-card">
+                        <dt>НОРМА ЧАСОВ</dt>
+                        <dd id="statHours">0 ч</dd>
+                    </div>
+                    <div class="metric-card">
+                        <dt>СОБЫТИЙ В МЕСЯЦЕ</dt>
+                        <dd id="statTasks">0</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <div class="layout-grid">
+                <section class="calendar-panel" aria-label="Основная сетка планировщика">
+                    <header class="panel-header">
+                        <div class="month-nav">
+                            <button type="button" id="prevMonthBtn" class="icon-btn" aria-label="Предыдущий месяц">&lt;</button>
+                            <h2 id="monthYearTitle">МЕСЯЦ ГОД</h2>
+                            <button type="button" id="nextMonthBtn" class="icon-btn" aria-label="Следующий месяц">&gt;</button>
+                        </div>
+
+                        <form class="filter-bar" onsubmit="return false;" aria-label="Фильтр событий">
+                            <input type="search" id="searchInput" placeholder="Поиск задачи или сотрудника...">
+                            <select id="filterCategory" aria-label="Фильтр по категории">
+                                <option value="all">ВСЕ КАТЕГОРИИ</option>
+                                <option value="meeting">СОВЕЩАНИЯ</option>
+                                <option value="deadline">ДЕДЛАЙНЫ</option>
+                                <option value="trip">КОМАНДИРОВКИ</option>
+                                <option value="other">ЗАДАЧИ</option>
+                            </select>
+                            <select id="filterAssignee" aria-label="Фильтр по сотруднику" hidden>
+                                <option value="all_filter">ВСЕ СОТРУДНИКИ</option>
+                            </select>
+                        </form>
+                    </header>
+
+                    <div class="weekdays-row" aria-hidden="true">
+                        <span>ПН</span>
+                        <span>ВТ</span>
+                        <span>СР</span>
+                        <span>ЧТ</span>
+                        <span>ПТ</span>
+                        <span class="is-weekend">СБ</span>
+                        <span class="is-weekend">ВС</span>
+                    </div>
+
+                    <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Дни месяца"></div>
+
+                    <footer class="calendar-legend">
+                        <span><i class="legend-dot dot-work"></i> Рабочий</span>
+                        <span><i class="legend-dot dot-off"></i> Выходной / Праздник</span>
+                        <span><i class="legend-dot dot-short"></i> Сокращенный (-1ч)</span>
+                        <span><i class="legend-dot dot-selected"></i> Выбранный день</span>
+                    </footer>
+                </section>
+
+                <aside class="side-panel" aria-label="Карточка дня и планировщик">
+                    <article class="matrix-widget">
+                        <header class="hero-date">
+                            <div class="hero-number-wrap">
+                                <time id="heroDayNum" class="hero-day-num">01</time>
+                                <span id="selectedDayStatus" class="day-badge">РАБОЧИЙ</span>
+                            </div>
+                            <div class="hero-meta">
+                                <div>
+                                    <p id="heroMonth" class="hero-month">ЯНВАРЬ</p>
+                                    <p id="heroYear" class="hero-year">2026</p>
+                                </div>
+                                <p id="heroWeekday" class="hero-weekday">Пн</p>
+                            </div>
+                            <p id="selectedHolidayName" class="hero-holiday"></p>
+                        </header>
+
+                        <nav class="matrix-nav" aria-label="Переключение месяца в матрице">
+                            <button type="button" id="heroPrevBtn" aria-label="Предыдущий месяц">&lt;</button>
+                            <button type="button" id="heroNextBtn" aria-label="Следующий месяц">&gt;</button>
+                        </nav>
+
+                        <div class="matrix-weekdays" aria-hidden="true">
+                            <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                        </div>
+                        <ol id="dotMatrix" class="dot-matrix" aria-label="Точечная матрица месяца"></ol>
+                        <p class="widget-motto">LESS BUT BETTER</p>
+                    </article>
+
+                    <section class="planner-card" aria-label="Список событий на выбранный день">
+                        <header class="card-head">
+                            <h3>ПЛАН НА ДЕНЬ</h3>
+                            <span id="dayTaskCount" class="mono-tag">0</span>
+                        </header>
+                        <ul id="taskList" class="task-list"></ul>
+                    </section>
+
+                    <section class="planner-card" aria-label="Добавление события">
+                        <form id="taskForm" class="task-form">
+                            <fieldset>
+                                <legend>НОВОЕ СОБЫТИЕ</legend>
+
+                                <p id="dayWarning" class="day-warning" role="alert" hidden>
+                                    Внимание: по производственному календарю это нерабочий день.
+                                </p>
+
+                                <label class="form-field">
+                                    <span>НАЗВАНИЕ</span>
+                                    <input type="text" id="taskTitle" placeholder="Планерка / релиз / отчет" required>
+                                </label>
+
+                                <div class="form-grid-2">
+                                    <label class="form-field">
+                                        <span>ВРЕМЯ</span>
+                                        <input type="time" id="taskTime" value="10:00" required>
+                                    </label>
+
+                                    <label class="form-field">
+                                        <span>КАТЕГОРИЯ</span>
+                                        <select id="taskCategory">
+                                            <option value="meeting">Совещание</option>
+                                            <option value="deadline">Дедлайн</option>
+                                            <option value="trip">Командировка</option>
+                                            <option value="other">Задача</option>
+                                        </select>
+                                    </label>
+                                </div>
+
+                                <label class="form-field">
+                                    <span>ПРИОРИТЕТ</span>
+                                    <select id="taskPriority">
+                                        <option value="normal">Обычный</option>
+                                        <option value="high">Срочный</option>
+                                    </select>
+                                </label>
+
+                                <label class="form-field" id="assigneeFieldWrap" hidden>
+                                    <span>НАЗНАЧИТЬ СОТРУДНИКУ (АДМИН)</span>
+                                    <select id="taskAssigneeSelect"></select>
+                                </label>
+
+                                <button type="submit" class="btn-dark">ДОБАВИТЬ В ПЛАН</button>
+                            </fieldset>
+                        </form>
+                    </section>
+
+                    <section class="planner-card" aria-label="Праздники месяца">
+                        <header class="card-head">
+                            <h3>ПРАЗДНИКИ МЕСЯЦА</h3>
+                            <span class="mono-tag">API</span>
+                        </header>
+                        <ul id="monthHolidaysList" class="holidays-list"></ul>
+                    </section>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p>CORP.CAL // BACKEND NODE.JS + JSON STORAGE + ISDAYOFF &amp; NAGER.DATE</p>
+            <p id="footerRoleInfo">SESSION ACTIVE</p>
+        </footer>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

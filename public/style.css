@@ -1,0 +1,1055 @@
+/* 1. Переменные и базовый сброс */
+:root {
+    --bg: #eceae4;
+    --surface: #f5f3ee;
+    --surface-white: #faf9f5;
+    --ink: #141414;
+    --muted: #7c7a72;
+    --line: #d4d1c7;
+    --accent: #eb5e28;
+    --accent-soft: #f7dfd4;
+    --warn: #c47a14;
+    --warn-soft: #f6ead4;
+    --ok: #2f9e44;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Space Mono', Consolas, monospace;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.4;
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+    color: inherit;
+}
+
+/* 2. Экран входа и регистрации */
+.auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 28px 24px;
+}
+
+.auth-header {
+    margin-bottom: 20px;
+}
+
+.auth-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+}
+
+.auth-header h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.auth-sub {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.auth-tab {
+    padding: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background-color: var(--surface-white);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.auth-tab.is-active {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+}
+
+.auth-message {
+    font-size: 12px;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    border: 1px solid var(--accent);
+    background-color: var(--accent-soft);
+    color: #8a2c0c;
+}
+
+.auth-message.is-success {
+    border-color: var(--ok);
+    background-color: #e6f4ea;
+    color: #1e6b30;
+}
+
+.auth-form fieldset {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.auth-form legend {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.full-btn {
+    width: 100%;
+    padding: 10px;
+}
+
+.auth-footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* 3. Шапка и элементы управления */
+.site-header {
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background-color: var(--surface);
+}
+
+.brand-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--muted);
+    display: inline-block;
+}
+
+.status-dot.online { background-color: var(--ok); }
+.status-dot.offline { background-color: var(--accent); }
+
+.brand-block h1 {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.08em;
+}
+
+.api-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.top-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.user-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    background-color: var(--ink);
+    color: var(--surface);
+    border-radius: 4px;
+}
+
+.pending-badge {
+    display: inline-block;
+    background-color: var(--accent);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    font-size: 10px;
+}
+
+.control-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background-color: var(--surface-white);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.control-field span { color: var(--muted); }
+
+.control-field select {
+    border: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+}
+
+.btn-outline,
+.btn-accent,
+.btn-dark {
+    border-radius: 4px;
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--ink);
+}
+
+.btn-outline:hover {
+    background-color: var(--ink);
+    color: var(--surface);
+}
+
+.file-btn {
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-accent {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: 1px solid var(--accent);
+}
+
+.btn-accent:hover {
+    background-color: #d14f1d;
+}
+
+.btn-dark {
+    width: 100%;
+    background-color: var(--ink);
+    color: var(--surface);
+    border: 1px solid var(--ink);
+    padding: 10px;
+}
+
+.btn-dark:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* 4. Панель администратора */
+.admin-panel {
+    background-color: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-header h2 {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+}
+
+.admin-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.admin-box {
+    background-color: var(--surface-white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px;
+}
+
+.admin-box h3 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.users-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.user-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.user-row-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.user-row-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.user-row-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-small {
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+}
+
+.btn-small.ok {
+    background-color: var(--ok);
+    border-color: var(--ok);
+    color: #ffffff;
+}
+
+.btn-small.danger {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+/* 5. Основной контейнер и метрики */
+.workspace {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 20px 24px 32px;
+}
+
+.metrics-bar { margin-bottom: 20px; }
+
+.metrics-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.metric-card {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+}
+
+.metric-card dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.metric-card dd {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* 6. Основная сетка календаря */
+.calendar-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.month-nav h2 {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    min-width: 190px;
+    text-align: center;
+}
+
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    background-color: transparent;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    background-color: var(--ink);
+    color: var(--surface);
+}
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filter-bar input,
+.filter-bar select {
+    background-color: var(--surface-white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 13px;
+}
+
+.filter-bar select {
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.weekdays-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    padding-left: 6px;
+}
+
+.weekdays-row .is-weekend { color: var(--accent); }
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.day-cell {
+    min-height: 98px;
+    background-color: var(--surface-white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+.day-cell:hover { border-color: var(--ink); }
+
+.day-cell.empty {
+    background-color: transparent;
+    border-style: dashed;
+    border-color: #dcd9d0;
+    cursor: default;
+}
+
+.day-cell.day-off {
+    background-color: #f3ece7;
+    border-color: #e2c9be;
+}
+
+.day-cell.day-short {
+    background-color: var(--warn-soft);
+    border-color: #dfc392;
+}
+
+.day-cell.is-today { border: 2px solid var(--ink); }
+
+.day-cell.is-selected {
+    border: 2px solid var(--accent);
+    background-color: #ffffff;
+}
+
+.day-cell.is-dimmed { opacity: 0.4; }
+
+.cell-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.cell-num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.day-cell.day-off .cell-num { color: var(--accent); }
+
+.cell-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background-color: var(--ink);
+    color: var(--surface);
+}
+
+.cell-tag.tag-short { background-color: var(--warn); }
+
+.cell-holiday {
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+.cell-tasks {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.task-pill {
+    font-size: 11px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background-color: var(--bg);
+    border-left: 3px solid var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.task-pill.cat-deadline {
+    border-left-color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
+.task-pill.cat-trip { border-left-color: var(--ok); }
+.task-pill.priority-high { font-weight: 600; }
+
+.more-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.calendar-legend {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-work { background-color: var(--ink); }
+.dot-off { background-color: transparent; border: 2px solid var(--accent); }
+.dot-short { background-color: var(--warn); }
+.dot-selected { background-color: var(--accent); }
+
+/* 7. Точечная матрица в стиле Nothing OS */
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.matrix-widget {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 22px 20px 16px;
+}
+
+.hero-number-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.hero-day-num {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+}
+
+.day-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    letter-spacing: 0.05em;
+}
+
+.day-badge.status-off {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.day-badge.status-short {
+    background-color: var(--warn);
+    border-color: var(--warn);
+    color: #ffffff;
+}
+
+.hero-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 14px;
+}
+
+.hero-month {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero-year { font-size: 16px; color: var(--muted); }
+.hero-weekday { font-size: 18px; font-weight: 500; }
+
+.hero-holiday {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-height: 16px;
+}
+
+.matrix-nav {
+    display: flex;
+    gap: 18px;
+    margin: 14px 0 18px;
+}
+
+.matrix-nav button {
+    border: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.matrix-nav button:hover { color: var(--accent); }
+
+.matrix-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.dot-matrix {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    justify-items: center;
+}
+
+.matrix-dot-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid #c2bfb5;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s;
+}
+
+.matrix-dot-btn:hover { transform: scale(1.1); }
+
+.matrix-dot-btn.is-past {
+    background-color: var(--ink);
+    border-color: var(--ink);
+}
+
+.matrix-dot-btn.is-off {
+    border-color: var(--accent);
+    border-width: 2px;
+}
+
+.matrix-dot-btn.is-past.is-off {
+    background-color: #3a3430;
+    border-color: var(--accent);
+}
+
+.matrix-dot-btn.is-short {
+    border-color: var(--warn);
+    border-width: 2px;
+}
+
+.matrix-dot-btn.is-selected {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.matrix-dot-btn.has-tasks::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.matrix-dot-btn:not(.is-past):not(.is-selected).has-tasks::after {
+    background-color: var(--ink);
+}
+
+.matrix-spacer { width: 30px; height: 30px; }
+
+.widget-motto {
+    margin-top: 18px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+}
+
+/* 8. Задачи, форма и праздники */
+.planner-card {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.card-head h3,
+.task-form legend {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.mono-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--muted);
+}
+
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.empty-note { font-size: 13px; color: var(--muted); }
+
+.task-card {
+    background-color: var(--surface-white);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--ink);
+    border-radius: 4px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.task-card.cat-deadline { border-left-color: var(--accent); }
+.task-card.cat-trip { border-left-color: var(--ok); }
+.task-card.is-done { opacity: 0.55; }
+.task-card.is-done .task-title { text-decoration: line-through; }
+
+.task-title { font-size: 14px; font-weight: 600; }
+
+.task-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.admin-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background-color: var(--ink);
+    color: var(--surface);
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-top: 4px;
+}
+
+.task-controls {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.task-controls button {
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.task-controls button:hover { border-color: var(--ink); }
+
+.task-controls .btn-del:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.task-form fieldset {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-form legend { margin-bottom: 4px; }
+
+.day-warning {
+    font-size: 12px;
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #8a2c0c;
+    padding: 8px 10px;
+    border-radius: 4px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.form-field input,
+.form-field select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background-color: var(--surface-white);
+    font-size: 13px;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.holidays-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.holidays-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--line);
+}
+
+.holidays-list li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.holidays-list time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+/* 9. Подвал и адаптивность */
+.site-footer {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 16px 24px 28px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+@media (max-width: 1020px) {
+    .layout-grid,
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .metrics-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .day-cell {
+        min-height: 74px;
+        padding: 5px;
+    }
+}

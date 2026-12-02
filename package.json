@@ -1,0 +1,12 @@
+{
+  "name": "corp-calendar",
+  "version": "1.0.0",
+  "description": "Корпоративный календарь-планировщик с бэкендом на JSON",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
